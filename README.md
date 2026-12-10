@@ -2,7 +2,7 @@
 
 Up to 15 friends share four hours of TikTok and Instagram a day. When the room runs out, someone posts a picture and begs. One yes from a friend gives *them* the minutes, never the room.
 
-Native iPhone app, Swift + SwiftUI, iOS 17+. No accounts, no backend: phones on the same Wi-Fi talk to each other directly.
+Native iPhone app, Swift + SwiftUI, iOS 17+. No accounts. Two ways to play together: **internet rooms** (a 6-character code works from anywhere, backed by a free Supabase project) and **same-Wi-Fi rooms** (5-character code, phones talk directly, no server).
 
 > **Built without a Mac.** This project was written on Windows, so it has **never been compiled, run, or tested**. The first build happens on your Mac. Read [Needs testing on the Mac](#needs-testing-on-the-mac) before you start, and expect to fix a compile error or two.
 
@@ -15,7 +15,8 @@ Native iPhone app, Swift + SwiftUI, iOS 17+. No accounts, no backend: phones on 
 | Mac | Xcode **16** or newer (the code uses one iOS 18 effect behind an availability check) |
 | iPhones | iOS **17.0** or newer: iPhone XS / XR and later, including iPhone SE (2nd and 3rd gen) |
 | Apple ID | A free Apple ID is enough. No paid developer account needed |
-| Network | For the two-phone test, both phones on the **same Wi-Fi** |
+| Network | Internet rooms: any internet connection. Same-Wi-Fi rooms: both phones on one Wi-Fi |
+| Supabase | Internet rooms only: run `supabase/setup.sql` once (see [Internet rooms](#internet-rooms-play-from-anywhere)) |
 
 **Why iOS 17:** it has the Observation framework (`@Observable`), built-in haptics (`sensoryFeedback`), numeric text transitions for the clock, and `ContentUnavailableView`. These keep the code small, and every phone that runs iOS 16 can also run iOS 17.
 
@@ -75,12 +76,31 @@ Open **⋯ › Demo Controls** to switch who you are (Maya, Eli, Priya), simulat
 
 Tap either app tile to see the **Block preview** screen, which shows what TikTok or Instagram would show. The prototype doesn't actually block anything.
 
-## Two-iPhone demo (the acceptance test)
+## Internet rooms (play from anywhere)
+
+### One-time setup (on any computer, about 2 minutes)
+
+1. Open your project at [supabase.com/dashboard](https://supabase.com/dashboard) › **SQL Editor** › **New query**.
+2. Paste the whole of [`supabase/setup.sql`](supabase/setup.sql) and click **Run**. It should say *Success. No rows returned*. Running it again is harmless.
+
+The app already holds the project URL and the **publishable** key in `BorrowedTime/Online/SupabaseConfig.swift`. The publishable key is meant to ship inside apps and can only call the room functions. Never put the database password or a `service_role` / secret key in the app or the repo.
+
+### Play
+
+1. Phone A: **⋯ › Play with friends › Host a room**, choose **Friends are: Anywhere**, enter a nickname, then tap **Host room**. **⋯ › Room and members** shows a **6-character code**; tap **Share code** to send it.
+2. Phone B, anywhere with internet: **⋯ › Play with friends › Join a room**, enter the code and a nickname, then tap **Join room**.
+3. Everything else works like the Wi-Fi demo below (Log app time, asks with photos, approvals). Changes show up on the other phone within about 2 seconds.
+
+**How it works:** each room is one row in Supabase that holds the room as JSON plus a revision number. Phones apply the same tested `RoomEngine` rules, then save with *compare-and-swap*: the save only succeeds if nobody else saved since. If two friends approve at once, one save wins and the other phone reloads, re-applies, and gets "Someone already said yes", so the minutes are credited exactly once. Phones check for changes every 2 seconds while the app is open. Photos are stored in the database (about 300 KB each) and deleted after 3 days; rooms untouched for 30 days are deleted.
+
+**Trust model (prototype):** anyone who knows a room's code can join it and edit it. That's fine for friends, but a public release would move the rules into server-side functions and add real accounts. See [Path to release](#path-to-release).
+
+## Two-iPhone demo, same Wi-Fi (the acceptance test)
 
 Both phones on the same Wi-Fi, app installed on both (steps 1–4).
 
 **Phone A (you, the host)**
-1. **⋯ › Play with friends › Host a room**. Room name: anything. Nickname: e.g. *Maya*. Tap **Host room**. Allow local network access.
+1. **⋯ › Play with friends › Host a room**, choose **Friends are: Same Wi-Fi**. Room name: anything. Nickname: e.g. *Maya*. Tap **Host room**. Allow local network access.
 2. **⋯ › Room and members** shows the 5-character **room code**. Tell your friend the code, or tap **Share code**.
 
 **Phone B (your friend)**
@@ -136,7 +156,9 @@ xcodebuild test -project BorrowedTime.xcodeproj -scheme BorrowedTime \
 BorrowedTime/
   Core/      RoomModels.swift, RoomEngine.swift   ← all room rules: plain Swift, no UI, fully unit-tested
   Store/     RoomStore.swift (the one @Observable object views use), DemoScene, PhotoStore
-  Sync/      HostServer, GuestClient, WireProtocol ← Network framework, Bonjour + TCP, length-prefixed JSON
+  Sync/      HostServer, GuestClient, WireProtocol ← same-Wi-Fi rooms: Network framework, Bonjour + TCP, length-prefixed JSON
+  Online/    OnlineRoom, SupabaseConfig           ← internet rooms: Supabase RPC over HTTPS, compare-and-swap saves, 2 s polling
+supabase/setup.sql                                ← tables + functions for internet rooms (run once in the SQL Editor)
   Usage/     AppUsage.swift                       ← the replaceable seam: UsageReporter + AppShield
   Views/     RoomView, RoomParts, BegView, AskView, BlockPreviewView, DemoControlsView, FriendsView
   Design/    Theme.swift                          ← colours, spacing, radius, buttons, springs
@@ -165,9 +187,10 @@ Nothing below has been run. In order:
 2. **Do the tests pass?** ⌘U.
 3. **Does the project open cleanly?** The generated `project.pbxproj` was checked for structure (balanced, every reference resolves) but has never been opened in Xcode. If it fails to open, run `python3 tools/generate_xcodeproj.py` and report the error.
 4. **Screens** on a simulator: the room, the photo ask, the approval receipt. Check iPhone SE (3rd gen), iPhone 16 Pro Max, **dark mode**, **largest accessibility text size** (the clock should shrink, the tiles should stack), **Reduce Motion** (the "10 min" should crossfade into the receipt instead of moving), and **VoiceOver** (approving should announce "Maya got 10 minutes…").
-5. **Two simulators:** run on two simulators at once (Xcode › Window › Devices and Simulators, or `xcrun simctl`). Host on one, join on the other. Bonjour usually works between simulators on the same Mac, but it's not guaranteed.
-6. **Two physical iPhones:** the acceptance test above. Also try: 15-member cap, relaunch after an approval, host backgrounded then reopened, both phones approving within a second of each other (one gets "… got there first").
-7. **Photos:** pick a large HEIC photo, then check it arrives on the second phone at a reasonable size (it's resized to 1600 px JPEG first).
+5. **Internet rooms:** after running `supabase/setup.sql`, host an "Anywhere" room on one simulator and join it from another simulator or a phone on cellular data. Check that photos arrive, that a double approval credits once, and that turning Wi-Fi off shows "No connection" and recovers.
+6. **Two simulators (same-Wi-Fi rooms):** run on two simulators at once (Xcode › Window › Devices and Simulators, or `xcrun simctl`). Host on one, join on the other. Bonjour usually works between simulators on the same Mac, but it's not guaranteed.
+7. **Two physical iPhones:** the acceptance test above. Also try: 15-member cap, relaunch after an approval, host backgrounded then reopened, both phones approving within a second of each other (one gets "… got there first").
+8. **Photos:** pick a large HEIC photo, then check it arrives on the second phone at a reasonable size (it's resized to 1600 px JPEG first).
 
 ---
 
@@ -178,6 +201,6 @@ The prototype proves the social loop. A real release needs these:
 1. **Measure real TikTok and Instagram use.** Apple's Screen Time API: [FamilyControls](https://developer.apple.com/documentation/familycontrols) (the user authorizes, `AuthorizationCenter` with `.individual`, and picks apps with `FamilyActivityPicker`), plus [DeviceActivity](https://developer.apple.com/documentation/deviceactivity) (a monitor extension that fires at usage thresholds). Replace `ManualUsageReporter` with a reporter driven by those events. Note that the app can't learn exact minutes, only threshold crossings you schedule.
 2. **Actually block the apps.** [ManagedSettings](https://developer.apple.com/documentation/managedsettings) (`ManagedSettingsStore().shield.applications`) and a custom shield via [ManagedSettingsUI](https://developer.apple.com/documentation/managedsettingsui). Replace `PreviewShield`.
 3. **The entitlement.** All of the above requires the [Family Controls entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.family-controls), which needs a paid Apple Developer Program membership and, for distribution, Apple's approval.
-4. **Rooms over the internet, not just Wi-Fi.** Move the host's authority to a server, or use [CloudKit sharing](https://developer.apple.com/documentation/cloudkit/shared-records) with a single record holding the room and a transaction-style approval, so the "credit once" rule still holds. Add [push notifications](https://developer.apple.com/documentation/usernotifications) so Maya hears "Eli gave you 10 min" with the app closed.
+4. **Harden internet rooms.** The prototype already syncs through Supabase from anywhere. For release: move the rules into Postgres functions (or an Edge Function) so a modified app can't edit a room arbitrarily, add [Supabase Auth](https://supabase.com/docs/guides/auth) (anonymous sign-ins work) and row-level security per member, swap 2-second polling for [Supabase Realtime](https://supabase.com/docs/guides/realtime), and add [push notifications](https://developer.apple.com/documentation/usernotifications) so Maya hears "Eli gave you 10 min" with the app closed.
 5. **Local network today:** [TN3179: Understanding local network privacy](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy) and the [Network framework](https://developer.apple.com/documentation/network).
 6. **Ship:** [TestFlight](https://developer.apple.com/testflight/) for friends beyond your two phones, then the [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) before submitting. App Store submission is a later milestone.

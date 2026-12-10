@@ -67,14 +67,15 @@ public enum RoomEngine {
     }
 
     /// Generates a short code that's easy to read aloud: no 0/O, 1/I/L.
-    public static func makeCode<G: RandomNumberGenerator>(using generator: inout G) -> String {
+    /// 5 characters for same-Wi-Fi rooms; internet rooms use 6 so codes are hard to guess.
+    public static func makeCode<G: RandomNumberGenerator>(length: Int = 5, using generator: inout G) -> String {
         let alphabet = Array("ABCDEFGHJKMNPQRSTUVWXYZ23456789")
-        return String((0..<5).map { _ in alphabet.randomElement(using: &generator)! })
+        return String((0..<length).map { _ in alphabet.randomElement(using: &generator)! })
     }
 
-    public static func makeCode() -> String {
+    public static func makeCode(length: Int = 5) -> String {
         var g = SystemRandomNumberGenerator()
-        return makeCode(using: &g)
+        return makeCode(length: length, using: &g)
     }
 
     // MARK: - Midnight

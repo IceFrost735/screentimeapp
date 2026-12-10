@@ -3,7 +3,7 @@ import Observation
 import UIKit
 
 /// The one object views talk to. It owns the current room, who "me" is, and how commands reach the rules:
-/// applied locally (demo, host) or sent to the host and confirmed (guest).
+/// applied locally (demo, host), sent to the host and confirmed (guest), or saved to Supabase (online).
 @Observable
 @MainActor
 final class RoomStore {
@@ -11,12 +11,14 @@ final class RoomStore {
         case demo
         case host
         case guest
+        case online
     }
 
     enum Link: Equatable {
         case demo
         case hosting(advertising: Bool, guestsOnline: Int)
         case guest(GuestStatus)
+        case online(OnlineStatus)
     }
 
     /// Someone approved one of my begs and I haven't seen it yet.
@@ -42,6 +44,7 @@ final class RoomStore {
     let shield: AppShield
     @ObservationIgnored private var host: HostServer?
     @ObservationIgnored private var guest: GuestClient?
+    @ObservationIgnored private var online: OnlineRoom?
     @ObservationIgnored private var acknowledgedGrants: Set<UUID>
     @ObservationIgnored private var timer: Timer?
     private let defaults = UserDefaults.standard
@@ -93,6 +96,9 @@ final class RoomStore {
         switch link {
         case .demo, .hosting: return state != nil
         case let .guest(status): return status == .connected && state != nil
+        case let .online(status):
+            if case .rejected = status { return false }
+            return state != nil
         }
     }
 
@@ -116,6 +122,10 @@ final class RoomStore {
         case .guest:
             guard let guest else { throw GuestError.hostUnavailable }
             try await guest.send(command)
+        case .online:
+            guard let online else { throw OnlineError.notFound }
+            // The saved room comes back through `onlineReceived`.
+            try await online.perform(command)
         }
     }
 
@@ -139,6 +149,7 @@ final class RoomStore {
             photoID = begID.uuidString
             photos.save(jpeg, id: photoID)
             guest?.sendPhoto(id: photoID, jpeg: jpeg)
+            if let online { try await online.uploadPhoto(id: photoID, jpeg: jpeg) }
         } else if let assetPhotoID {
             photoID = assetPhotoID
         } else {
@@ -159,8 +170,8 @@ final class RoomStore {
     func tick() {
         guard var room = state else { return }
         if RoomEngine.rollover(&room, now: now) {
-            if mode == .guest {
-                // Show the new day right away; the host's snapshot replaces this when it arrives.
+            if mode == .guest || mode == .online {
+                // Show the new day right away; the host's snapshot (or the online save) replaces this.
                 state = room
                 save()
             } else {
@@ -173,7 +184,13 @@ final class RoomStore {
         tick()
         host?.start()
         guest?.start()
+        online?.start()
         updateIdleTimer()
+    }
+
+    func sceneWentToBackground() {
+        // Online rooms poll only while the app is open.
+        online?.stop()
     }
 
     // MARK: - Demo
@@ -254,6 +271,79 @@ final class RoomStore {
         refreshGrantNotice()
     }
 
+    // MARK: - Internet rooms
+
+    /// Creates a room on the server with a fresh 6-character code. Anyone with the code can join from anywhere.
+    func createOnlineRoom(name: String, nickname: String) async throws {
+        stopNetworking()
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanName = String(nickname.trimmingCharacters(in: .whitespacesAndNewlines).prefix(24))
+        let host = Member(id: deviceMemberID, nickname: cleanName)
+        for _ in 0..<4 {
+            let room = RoomEngine.newRoom(name: trimmed.isEmpty ? "Our room" : String(trimmed.prefix(32)),
+                                          code: RoomEngine.makeCode(length: 6), host: host,
+                                          timeZone: .current, now: Date())
+            let client = OnlineRoom(code: room.code, cached: nil)
+            guard try await client.create(room) else { continue } // Code taken; try another.
+            mode = .online
+            demoOffset = 0
+            meID = deviceMemberID
+            state = room
+            defaults.set(room.code, forKey: Keys.onlineCode)
+            defaults.set(cleanName, forKey: Keys.guestNickname)
+            attachOnline(client)
+            save()
+            refreshGrantNotice()
+            refreshShield()
+            return
+        }
+        throw OnlineError.busy
+    }
+
+    /// Joins an internet room by code. The room shows up as soon as the server answers.
+    func joinOnlineRoom(code: String, nickname: String) {
+        stopNetworking()
+        let cleanCode = code.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let cleanName = String(nickname.trimmingCharacters(in: .whitespacesAndNewlines).prefix(24))
+        mode = .online
+        demoOffset = 0
+        meID = deviceMemberID
+        if defaults.string(forKey: Keys.onlineCode) != cleanCode {
+            state = nil
+            try? FileManager.default.removeItem(at: Self.fileURL(Keys.onlineFile))
+        } else {
+            state = loadState(Keys.onlineFile)
+        }
+        defaults.set(cleanCode, forKey: Keys.onlineCode)
+        defaults.set(cleanName, forKey: Keys.guestNickname)
+        save()
+        let client = OnlineRoom(code: cleanCode, cached: state)
+        attachOnline(client)
+        refreshGrantNotice()
+        Task { await joinOnline(client, code: cleanCode, nickname: cleanName) }
+    }
+
+    private func joinOnline(_ client: OnlineRoom, code: String, nickname: String) async {
+        do {
+            try await client.perform(.join(memberID: deviceMemberID, nickname: nickname, code: code))
+        } catch let error as RoomError {
+            client.reject(error.errorDescription ?? "Couldn't join.")
+        } catch OnlineError.notFound {
+            client.reject(OnlineError.notFound.errorDescription ?? "")
+        } catch {
+            // Offline for now; the poll keeps trying and `retryJoin` re-sends the join.
+        }
+    }
+
+    private func attachOnline(_ client: OnlineRoom) {
+        online?.stop()
+        client.delegate = self
+        online = client
+        client.start()
+        refreshLink()
+        updateIdleTimer()
+    }
+
     /// Leaves friends mode and returns to the demo. A host's room is kept on disk until a new one is created.
     func leaveRoom() {
         stopNetworking()
@@ -261,13 +351,22 @@ final class RoomStore {
             defaults.removeObject(forKey: Keys.guestCode)
             try? FileManager.default.removeItem(at: Self.fileURL(Keys.guestFile))
         }
+        if mode == .online {
+            defaults.removeObject(forKey: Keys.onlineCode)
+            try? FileManager.default.removeItem(at: Self.fileURL(Keys.onlineFile))
+        }
         startDemo(reset: false)
     }
 
-    /// Retry after the host rejected us (e.g. it was full and someone left).
+    /// Retry after being turned away (e.g. the room was full and someone left).
     func retryJoin() {
+        let nickname = defaults.string(forKey: Keys.guestNickname) ?? ""
+        if mode == .online, let code = defaults.string(forKey: Keys.onlineCode) {
+            joinOnlineRoom(code: code, nickname: nickname)
+            return
+        }
         guard mode == .guest, let code = defaults.string(forKey: Keys.guestCode) else { return }
-        startGuest(code: code, nickname: defaults.string(forKey: Keys.guestNickname) ?? "")
+        startGuest(code: code, nickname: nickname)
     }
 
     var savedNickname: String {
@@ -327,6 +426,8 @@ final class RoomStore {
         host = nil
         guest?.stop()
         guest = nil
+        online?.stop()
+        online = nil
         onlineMembers = []
     }
 
@@ -341,6 +442,8 @@ final class RoomStore {
             link = .hosting(advertising: advertising, guestsOnline: online.count)
         case .guest:
             link = .guest(guest?.status ?? .searching)
+        case .online:
+            link = .online(online?.status ?? .connecting)
         }
     }
 
@@ -369,6 +472,8 @@ final class RoomStore {
         static let demoFile = "demo-room.json"
         static let hostFile = "host-room.json"
         static let guestFile = "guest-room.json"
+        static let onlineCode = "onlineCode"
+        static let onlineFile = "online-room.json"
     }
 
     private static func fileURL(_ name: String) -> URL {
@@ -394,6 +499,7 @@ final class RoomStore {
         case .demo: file = Keys.demoFile
         case .host: file = Keys.hostFile
         case .guest: file = Keys.guestFile
+        case .online: file = Keys.onlineFile
         }
         try? data.write(to: Self.fileURL(file), options: .atomic)
     }
@@ -422,6 +528,16 @@ final class RoomStore {
                 state = loadState(Keys.guestFile) // Last known room, shown until the host answers.
                 tick()
                 startGuest(code: code, nickname: defaults.string(forKey: Keys.guestNickname) ?? "")
+            } else {
+                startDemo(reset: true)
+            }
+        case .online:
+            if let code = defaults.string(forKey: Keys.onlineCode) {
+                mode = .online
+                meID = deviceMemberID
+                state = loadState(Keys.onlineFile) // Last known room, shown until the server answers.
+                tick()
+                attachOnline(OnlineRoom(code: code, cached: state))
             } else {
                 startDemo(reset: true)
             }
@@ -477,4 +593,27 @@ extension RoomStore: GuestClientDelegate {
     func guestStatusChanged() { refreshLink() }
 
     func guestPhotoData(id: String) -> Data? { photos.data(for: id) }
+}
+
+
+// MARK: - Online
+
+extension RoomStore: OnlineRoomDelegate {
+    func onlineReceived(_ room: RoomState) {
+        state = room
+        save()
+        refreshGrantNotice()
+        refreshShield()
+    }
+
+    func onlineReceivedPhoto(id: String, jpeg: Data) {
+        photos.save(jpeg, id: id)
+        photoRevision += 1
+    }
+
+    func onlineStatusChanged() { refreshLink() }
+
+    func onlineHasPhoto(id: String) -> Bool { photos.has(id) }
+
+    func onlineNow() -> Date { now }
 }

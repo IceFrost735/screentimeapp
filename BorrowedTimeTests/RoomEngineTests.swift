@@ -129,6 +129,33 @@ final class RoomEngineTests: XCTestCase {
         XCTAssertEqual(host.room.member(maya)?.personalMinutes, 10)
     }
 
+    /// Internet rooms: two phones both load revision N and approve; the server's compare-and-swap
+    /// accepts the first save, the second phone reloads, re-applies, and is told it's already approved.
+    func testInternetRoomCompareAndSwapCreditsOnce() throws {
+        var server = try makeRoom(at: date(9, 9))
+        let beg = UUID()
+        try RoomEngine.apply(.submitBeg(begID: beg, memberID: maya, minutes: 10, excuse: "pls", photoID: "p"),
+                             to: &server, now: date(9, 13))
+        func save(_ room: RoomState, expected: Int) -> Bool {
+            guard server.revision == expected, room.revision > expected else { return false }
+            server = room
+            return true
+        }
+        var eliCopy = server, priyaCopy = server
+        let base = server.revision
+        try RoomEngine.apply(.approve(begID: beg, approverID: eli), to: &eliCopy, now: date(9, 14))
+        try RoomEngine.apply(.approve(begID: beg, approverID: priya), to: &priyaCopy, now: date(9, 14))
+        XCTAssertTrue(save(eliCopy, expected: base))
+        XCTAssertFalse(save(priyaCopy, expected: base))
+        // Priya's phone reloads and tries again.
+        var retry = server
+        XCTAssertThrowsError(try RoomEngine.apply(.approve(begID: beg, approverID: priya), to: &retry, now: date(9, 14))) {
+            XCTAssertEqual($0 as? RoomError, .alreadyApproved)
+        }
+        XCTAssertEqual(server.member(maya)?.personalMinutes, 10)
+        XCTAssertEqual(server.sharedMinutes, 240)
+    }
+
     func testBegValidation() throws {
         var room = try makeRoom(at: date(9, 9))
         let now = date(9, 13)
@@ -298,6 +325,7 @@ final class RoomEngineTests: XCTestCase {
             let code = RoomEngine.makeCode()
             XCTAssertEqual(code.count, 5)
             XCTAssertNil(code.rangeOfCharacter(from: CharacterSet(charactersIn: "01OIL")))
+            XCTAssertEqual(RoomEngine.makeCode(length: 6).count, 6)
         }
     }
 }

@@ -13,6 +13,7 @@ struct BorrowedTimeApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { store.sceneBecameActive() }
+            if phase == .background { store.sceneWentToBackground() }
         }
     }
 }

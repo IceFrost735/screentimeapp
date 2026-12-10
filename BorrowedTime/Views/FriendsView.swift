@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Create or join a room on this Wi-Fi, or go back to the demo.
+/// Create or join a room (over the internet, or on the same Wi-Fi), or go back to the demo.
+/// Internet rooms have 6-character codes and same-Wi-Fi rooms have 5, so joining needs no extra choice.
 struct FriendsView: View {
     @Environment(RoomStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -11,11 +12,20 @@ struct FriendsView: View {
         var id: String { rawValue }
     }
 
+    enum Reach: String, CaseIterable, Identifiable {
+        case internet = "Anywhere"
+        case wifi = "Same Wi-Fi"
+        var id: String { rawValue }
+    }
+
     @State private var tab: Tab = .join
+    @State private var reach: Reach = .internet
     @State private var code = ""
     @State private var nickname = ""
     @State private var roomName = ""
     @State private var confirmingSwitch = false
+    @State private var working = false
+    @State private var errorMessage: String?
     @FocusState private var focused: Field?
 
     enum Field { case code, nickname, roomName }
@@ -42,22 +52,25 @@ struct FriendsView: View {
                             .submitLabel(.next)
                             .onSubmit { focused = .nickname }
                             .onChange(of: code) { _, new in
-                                let cleaned = String(new.uppercased().filter { $0.isLetter || $0.isNumber }.prefix(5))
+                                let cleaned = String(new.uppercased().filter { $0.isLetter || $0.isNumber }.prefix(6))
                                 if cleaned != new { code = cleaned }
                             }
                         nicknameField
                     } footer: {
                         VStack(alignment: .leading, spacing: Theme.Space.s) {
-                            Text("Both phones must be on the same Wi-Fi. The host keeps Borrowed Time open; if they close it, you'll see “Host is offline” and reconnect by yourself when they're back.")
-                            Text("The first time, iPhone asks to find devices on your local network. Tap Allow.")
+                            Text("6-character codes work from anywhere with internet.")
+                            Text("5-character codes are same-Wi-Fi rooms: both phones on one Wi-Fi, and the host keeps Borrowed Time open. iPhone asks to find devices on your local network the first time; tap Allow.")
                         }
                     }
                     Section {
                         Button("Join room") { join() }
-                            .disabled(code.count < 5 || trimmedNickname.isEmpty)
+                            .disabled(code.count < 5 || trimmedNickname.isEmpty || working)
                     }
                 } else {
                     Section {
+                        Picker("Friends are", selection: $reach) {
+                            ForEach(Reach.allCases) { Text($0.rawValue).tag($0) }
+                        }
                         TextField("Room name", text: $roomName)
                             .focused($focused, equals: .roomName)
                             .submitLabel(.next)
@@ -65,16 +78,29 @@ struct FriendsView: View {
                         nicknameField
                     } footer: {
                         VStack(alignment: .leading, spacing: Theme.Space.s) {
-                            Text("Your phone becomes the room. Keep Borrowed Time open on the same Wi-Fi as your friends; the screen stays awake while you host. Up to 15 people, including you.")
+                            if reach == .internet {
+                                Text("You get a 6-character code. Friends anywhere join with it; nobody needs to keep the app open for the room to stay up. Up to 15 people, including you.")
+                            } else {
+                                Text("Your phone becomes the room. Keep Borrowed Time open on the same Wi-Fi as your friends; the screen stays awake while you host. Up to 15 people, including you.")
+                            }
                             Text("Midnight follows this phone's time zone.")
                         }
                     }
                     Section {
-                        Button("Host room") {
-                            if store.mode == .host { confirmingSwitch = true } else { host() }
+                        Button {
+                            if store.mode == .host || store.mode == .online { confirmingSwitch = true } else { host() }
+                        } label: {
+                            HStack {
+                                Text("Host room")
+                                if working { Spacer(); ProgressView() }
+                            }
                         }
-                        .disabled(trimmedNickname.isEmpty)
+                        .disabled(trimmedNickname.isEmpty || working)
                     }
+                }
+
+                if let errorMessage {
+                    Section { Text(errorMessage).foregroundStyle(Theme.accent) }
                 }
 
                 Section {
@@ -99,13 +125,14 @@ struct FriendsView: View {
             .confirmationDialog("Start a new room?", isPresented: $confirmingSwitch, titleVisibility: .visible) {
                 Button("Start new room", role: .destructive) { host() }
             } message: {
-                Text("Your current room closes for everyone.")
+                Text("You'll leave your current room. Its code keeps working for the others if it's an internet room.")
             }
             .onAppear {
                 if nickname.isEmpty { nickname = store.savedNickname.isEmpty ? (store.me?.nickname ?? "") : store.savedNickname }
                 if store.mode == .demo { nickname = store.savedNickname }
             }
         }
+        .interactiveDismissDisabled(working)
     }
 
     private var nicknameField: some View {
@@ -121,15 +148,34 @@ struct FriendsView: View {
     }
 
     private func join() {
-        guard code.count == 5, !trimmedNickname.isEmpty else { return }
-        store.joinRoom(code: code, nickname: trimmedNickname)
+        guard code.count >= 5, !trimmedNickname.isEmpty else { return }
+        if code.count == 6 {
+            store.joinOnlineRoom(code: code, nickname: trimmedNickname)
+        } else {
+            store.joinRoom(code: code, nickname: trimmedNickname)
+        }
         dismiss()
     }
 
     private func host() {
-        guard !trimmedNickname.isEmpty else { return }
-        store.createRoom(name: roomName, nickname: trimmedNickname)
-        dismiss()
+        guard !trimmedNickname.isEmpty, !working else { return }
+        if reach == .wifi {
+            store.createRoom(name: roomName, nickname: trimmedNickname)
+            dismiss()
+            return
+        }
+        working = true
+        errorMessage = nil
+        Task {
+            do {
+                try await store.createOnlineRoom(name: roomName, nickname: trimmedNickname)
+                working = false
+                dismiss()
+            } catch {
+                working = false
+                errorMessage = "Couldn't create the room: \(error.localizedDescription) Check your internet and that the database setup was run (README › Internet rooms)."
+            }
+        }
     }
 }
 
@@ -155,8 +201,8 @@ struct RoomInfoView: View {
                                 .accessibilityLabel("Room code \(room.code.map(String.init).joined(separator: " "))")
                         }
                         .padding(.vertical, Theme.Space.s)
-                        if store.mode == .host {
-                            ShareLink(item: "Join my Borrowed Time room “\(room.name)”. Code: \(room.code). Same Wi-Fi as me.") {
+                        if store.mode == .host || store.mode == .online {
+                            ShareLink(item: shareText(room)) {
                                 Label("Share code", systemImage: "square.and.arrow.up")
                             }
                         }
@@ -219,7 +265,20 @@ struct RoomInfoView: View {
             case .searching, .connecting: return "Looking for the host on this Wi-Fi…"
             case let .rejected(reason): return reason
             }
+        case let .online(status):
+            switch status {
+            case .live: return "Internet room. Friends anywhere can join with this code."
+            case .connecting: return "Connecting to the internet room…"
+            case let .offline(message): return message
+            case let .rejected(reason): return reason
+            }
         }
+    }
+
+    private func shareText(_ room: RoomState) -> String {
+        store.mode == .online
+            ? "Join my Borrowed Time room “\(room.name)”. Code: \(room.code)"
+            : "Join my Borrowed Time room “\(room.name)”. Code: \(room.code). Same Wi-Fi as me."
     }
 
     private func midnightText(_ room: RoomState) -> String {

@@ -343,3 +343,58 @@ struct ConnectionBanner: View {
         }
     }
 }
+
+/// What an internet room says while it can't reach the server.
+struct OnlineBanner: View {
+    @Environment(RoomStore.self) private var store
+    let status: OnlineStatus
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Theme.Space.m) {
+            Group {
+                switch status {
+                case .connecting, .live: ProgressView()
+                case .offline: Image(systemName: "icloud.slash").foregroundStyle(Theme.accent)
+                case .rejected: Image(systemName: "xmark.octagon").foregroundStyle(Theme.accent)
+                }
+            }
+            .font(.title3)
+            .frame(width: 28)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Theme.Space.xs) {
+                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                Text(message).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if case .rejected = status {
+                    HStack {
+                        Button("Try again") { store.retryJoin() }
+                        Text("·").foregroundStyle(.secondary)
+                        Button("Leave") { store.leaveRoom() }
+                    }
+                    .font(.footnote.weight(.semibold))
+                    .padding(.top, Theme.Space.xs)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .card()
+        .accessibilityElement(children: .combine)
+    }
+
+    private var title: String {
+        switch status {
+        case .connecting: return "Connecting to the room…"
+        case .live: return "Connected"
+        case .offline: return "No connection"
+        case .rejected: return "Couldn't join"
+        }
+    }
+
+    private var message: String {
+        switch status {
+        case .connecting, .live: return "Internet rooms work from anywhere. This takes a second."
+        case let .offline(text): return text
+        case let .rejected(reason): return reason
+        }
+    }
+}

@@ -74,6 +74,10 @@ struct RoomView: View {
                     ConnectionBanner(status: status)
                         .padding(.bottom, Theme.Space.l)
                 }
+                if case let .online(status) = store.link, status != .live {
+                    OnlineBanner(status: status)
+                        .padding(.bottom, Theme.Space.l)
+                }
 
                 RoomHeader(room: room, link: store.link)
                     .padding(.bottom, Theme.Space.xl)
@@ -249,6 +253,8 @@ struct RoomHeader: View {
             return "\(people) · code \(room.code) · \(online) online"
         case .guest:
             return "\(people) · code \(room.code)"
+        case .online:
+            return "\(people) · code \(room.code)"
         }
     }
 }
@@ -333,10 +339,13 @@ struct WaitingForHostView: View {
             Spacer(minLength: Theme.Space.xl)
             if case let .guest(status) = store.link {
                 ConnectionBanner(status: status)
+                Text("Keep the host's phone on the same Wi-Fi with Borrowed Time open. The room appears here as soon as it answers.")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
             }
-            Text("Keep the host's phone on the same Wi-Fi with Borrowed Time open. The room appears here as soon as it answers.")
-                .font(.body)
-                .foregroundStyle(.secondary)
+            if case let .online(status) = store.link {
+                OnlineBanner(status: status)
+            }
             Button("Back to the demo room") { store.leaveRoom() }
                 .buttonStyle(SecondaryButtonStyle())
             Spacer()
