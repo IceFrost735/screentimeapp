@@ -1,0 +1,512 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0AFAC62E8B502EEA5B52C65D /* BorrowedTimeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0C101F563FC3B4511EDD8 /* BorrowedTimeApp.swift */; };
+		0BF1E75B805079C5E3B55315 /* RoomEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07910B2EF180D541BC871901 /* RoomEngineTests.swift */; };
+		0D580FFB7D8C842EBADE6D56 /* DemoControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CBD23F3C2DDE6C02FDD4E04 /* DemoControlsView.swift */; };
+		3065C57B98F93F3257156934 /* HostServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A8E0FE08AFBC76C3798A5AC /* HostServer.swift */; };
+		30B1778D784C7C5C5864FA40 /* BegView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 692DBCF480AAE2E8989E61E0 /* BegView.swift */; };
+		3804226A346B50C6F74C55C9 /* RoomParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 038B8FF2AC2754EB9F418A0C /* RoomParts.swift */; };
+		4E8B42219DB451C3DB582BB5 /* PhotoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9343560746C0D4A7C49FC2DA /* PhotoStore.swift */; };
+		51E2F79BCA4CA099A1A0A3E6 /* BlockPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F06007614D6C10C2BFF706 /* BlockPreviewView.swift */; };
+		51FCF89AD4861B6B213E4967 /* FriendsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A25C919BBD92EFDFD33E7B1 /* FriendsView.swift */; };
+		57E7FEB0C35DCD679D98CF67 /* GuestClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA5D5C3C6FFDCF504EAD030 /* GuestClient.swift */; };
+		6320514C72F5C0843B67DE44 /* RoomModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959F3E7018588E1A735D0AF3 /* RoomModels.swift */; };
+		8B36A1264504F73639062BCD /* RoomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E3A4A32BAB102DAA46368D /* RoomView.swift */; };
+		8CFFBCA8C637B3DC3AC4D84C /* WireProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C458B8CA21A4D02D69EE764B /* WireProtocol.swift */; };
+		977ED150211BDF70EE710738 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E25300959B052CE59709FC2 /* Theme.swift */; };
+		BE823C70602324C2808AB0BF /* RoomEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53B1E53D1A6E6C5011DF6733 /* RoomEngine.swift */; };
+		BEBD73CF12DD691147AC8E26 /* RoomStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C86D8AD37F5295C85080F646 /* RoomStore.swift */; };
+		C6EFBB9FFABC09E8A3599729 /* AppUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F34F039BBC07628DD850894 /* AppUsage.swift */; };
+		CA72DCFFFCA1D2D8AB795F88 /* AskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 617B04707001C402610BE850 /* AskView.swift */; };
+		D01C6FEDE4B7B2A5FA9A07C7 /* DemoScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFB9652361857CC4FFC8B962 /* DemoScene.swift */; };
+		E3055BE08EA4ECE3890A07A6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8A2AD151423D5560C9093A0C /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		431387EB7262E1CFC79B125E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = ACC9652797AB670E77D9DAEA;
+			remoteInfo = BorrowedTime;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		038B8FF2AC2754EB9F418A0C /* RoomParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomParts.swift; sourceTree = "<group>"; };
+		07910B2EF180D541BC871901 /* RoomEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomEngineTests.swift; sourceTree = "<group>"; };
+		21F06007614D6C10C2BFF706 /* BlockPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockPreviewView.swift; sourceTree = "<group>"; };
+		2CBD23F3C2DDE6C02FDD4E04 /* DemoControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoControlsView.swift; sourceTree = "<group>"; };
+		2D1B4A7191B74A6ED7C450F9 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		53B1E53D1A6E6C5011DF6733 /* RoomEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomEngine.swift; sourceTree = "<group>"; };
+		617B04707001C402610BE850 /* AskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskView.swift; sourceTree = "<group>"; };
+		692DBCF480AAE2E8989E61E0 /* BegView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BegView.swift; sourceTree = "<group>"; };
+		6E25300959B052CE59709FC2 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		6F34F039BBC07628DD850894 /* AppUsage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUsage.swift; sourceTree = "<group>"; };
+		8A2AD151423D5560C9093A0C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		8A8E0FE08AFBC76C3798A5AC /* HostServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostServer.swift; sourceTree = "<group>"; };
+		9343560746C0D4A7C49FC2DA /* PhotoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoStore.swift; sourceTree = "<group>"; };
+		959F3E7018588E1A735D0AF3 /* RoomModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomModels.swift; sourceTree = "<group>"; };
+		9A25C919BBD92EFDFD33E7B1 /* FriendsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendsView.swift; sourceTree = "<group>"; };
+		9D184C61F94C034D683334CC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A1C0C101F563FC3B4511EDD8 /* BorrowedTimeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BorrowedTimeApp.swift; sourceTree = "<group>"; };
+		AFB9652361857CC4FFC8B962 /* DemoScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoScene.swift; sourceTree = "<group>"; };
+		C458B8CA21A4D02D69EE764B /* WireProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WireProtocol.swift; sourceTree = "<group>"; };
+		C86D8AD37F5295C85080F646 /* RoomStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomStore.swift; sourceTree = "<group>"; };
+		D5400806AFA697D620185B72 /* BorrowedTimeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BorrowedTimeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D5E3A4A32BAB102DAA46368D /* RoomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomView.swift; sourceTree = "<group>"; };
+		F91288DB192297DC903FE08C /* BorrowedTime.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BorrowedTime.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FEA5D5C3C6FFDCF504EAD030 /* GuestClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuestClient.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		184A3D3AC0D7ED7B182F4110 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F95508156930C50D66CE133E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		BC6842E8B478240A4D846519 /* BorrowedTime */ = {
+			isa = PBXGroup;
+			children = (
+				81BE309C63A2B1DAE43FDDD6 /* App */,
+				66F399D65E041C0362BF56F2 /* Core */,
+				6AF3044BB6B7D57F41A25FDE /* Design */,
+				FEE08EF05644501B42B2E7DE /* Store */,
+				63DAB36F20861CDDF296EFBB /* Sync */,
+				30CF1B16DE7BE191C59EE229 /* Usage */,
+				20B7B0CF8AD3EF6EDE0ADBD2 /* Views */,
+				8A2AD151423D5560C9093A0C /* Assets.xcassets */,
+				9D184C61F94C034D683334CC /* Info.plist */,
+			);
+			path = BorrowedTime;
+			sourceTree = "<group>";
+		};
+		81BE309C63A2B1DAE43FDDD6 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A1C0C101F563FC3B4511EDD8 /* BorrowedTimeApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		66F399D65E041C0362BF56F2 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				53B1E53D1A6E6C5011DF6733 /* RoomEngine.swift */,
+				959F3E7018588E1A735D0AF3 /* RoomModels.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		6AF3044BB6B7D57F41A25FDE /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				6E25300959B052CE59709FC2 /* Theme.swift */,
+			);
+			path = Design;
+			sourceTree = "<group>";
+		};
+		FEE08EF05644501B42B2E7DE /* Store */ = {
+			isa = PBXGroup;
+			children = (
+				AFB9652361857CC4FFC8B962 /* DemoScene.swift */,
+				9343560746C0D4A7C49FC2DA /* PhotoStore.swift */,
+				C86D8AD37F5295C85080F646 /* RoomStore.swift */,
+			);
+			path = Store;
+			sourceTree = "<group>";
+		};
+		63DAB36F20861CDDF296EFBB /* Sync */ = {
+			isa = PBXGroup;
+			children = (
+				FEA5D5C3C6FFDCF504EAD030 /* GuestClient.swift */,
+				8A8E0FE08AFBC76C3798A5AC /* HostServer.swift */,
+				C458B8CA21A4D02D69EE764B /* WireProtocol.swift */,
+			);
+			path = Sync;
+			sourceTree = "<group>";
+		};
+		30CF1B16DE7BE191C59EE229 /* Usage */ = {
+			isa = PBXGroup;
+			children = (
+				6F34F039BBC07628DD850894 /* AppUsage.swift */,
+			);
+			path = Usage;
+			sourceTree = "<group>";
+		};
+		20B7B0CF8AD3EF6EDE0ADBD2 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				617B04707001C402610BE850 /* AskView.swift */,
+				692DBCF480AAE2E8989E61E0 /* BegView.swift */,
+				21F06007614D6C10C2BFF706 /* BlockPreviewView.swift */,
+				2CBD23F3C2DDE6C02FDD4E04 /* DemoControlsView.swift */,
+				9A25C919BBD92EFDFD33E7B1 /* FriendsView.swift */,
+				038B8FF2AC2754EB9F418A0C /* RoomParts.swift */,
+				D5E3A4A32BAB102DAA46368D /* RoomView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		A754A5E10F657415D886DB59 /* BorrowedTimeTests */ = {
+			isa = PBXGroup;
+			children = (
+				07910B2EF180D541BC871901 /* RoomEngineTests.swift */,
+			);
+			path = BorrowedTimeTests;
+			sourceTree = "<group>";
+		};
+		8A2934BF8E67675297A3835F = {
+			isa = PBXGroup;
+			children = (
+				2D1B4A7191B74A6ED7C450F9 /* README.md */,
+				BC6842E8B478240A4D846519 /* BorrowedTime */,
+				A754A5E10F657415D886DB59 /* BorrowedTimeTests */,
+				71B6FF482B986799E916D014 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		71B6FF482B986799E916D014 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F91288DB192297DC903FE08C /* BorrowedTime.app */,
+				D5400806AFA697D620185B72 /* BorrowedTimeTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		ACC9652797AB670E77D9DAEA /* BorrowedTime */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1ED00BBC0099E0D70106FB20 /* Build configuration list for PBXNativeTarget "BorrowedTime" */;
+			buildPhases = (
+				E619FD91F7807FBFE25AE60E /* Sources */,
+				184A3D3AC0D7ED7B182F4110 /* Frameworks */,
+				22EF4D5156DF8BFEACA23EFA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BorrowedTime;
+			productName = BorrowedTime;
+			productReference = F91288DB192297DC903FE08C /* BorrowedTime.app */;
+			productType = "com.apple.product-type.application";
+		};
+		EAD339D2F2744DEFF36925C1 /* BorrowedTimeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6F3867B3771654B8963CD4A9 /* Build configuration list for PBXNativeTarget "BorrowedTimeTests" */;
+			buildPhases = (
+				898EF0A2DB898F1891B8E272 /* Sources */,
+				F95508156930C50D66CE133E /* Frameworks */,
+				29C27052166B89BB45C71A44 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E54DEBD65D8142E7785275AA /* PBXTargetDependency */,
+			);
+			name = BorrowedTimeTests;
+			productName = BorrowedTimeTests;
+			productReference = D5400806AFA697D620185B72 /* BorrowedTimeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					ACC9652797AB670E77D9DAEA = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					EAD339D2F2744DEFF36925C1 = {
+						CreatedOnToolsVersion = 15.0;
+						TestTargetID = ACC9652797AB670E77D9DAEA;
+					};
+				};
+			};
+			buildConfigurationList = B61A476A5531CC175278BDCF /* Build configuration list for PBXProject "BorrowedTime" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 8A2934BF8E67675297A3835F;
+			productRefGroup = 71B6FF482B986799E916D014 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				ACC9652797AB670E77D9DAEA /* BorrowedTime */,
+				EAD339D2F2744DEFF36925C1 /* BorrowedTimeTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		22EF4D5156DF8BFEACA23EFA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E3055BE08EA4ECE3890A07A6 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		29C27052166B89BB45C71A44 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E619FD91F7807FBFE25AE60E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0AFAC62E8B502EEA5B52C65D /* BorrowedTimeApp.swift in Sources */,
+				BE823C70602324C2808AB0BF /* RoomEngine.swift in Sources */,
+				6320514C72F5C0843B67DE44 /* RoomModels.swift in Sources */,
+				977ED150211BDF70EE710738 /* Theme.swift in Sources */,
+				D01C6FEDE4B7B2A5FA9A07C7 /* DemoScene.swift in Sources */,
+				4E8B42219DB451C3DB582BB5 /* PhotoStore.swift in Sources */,
+				BEBD73CF12DD691147AC8E26 /* RoomStore.swift in Sources */,
+				57E7FEB0C35DCD679D98CF67 /* GuestClient.swift in Sources */,
+				3065C57B98F93F3257156934 /* HostServer.swift in Sources */,
+				8CFFBCA8C637B3DC3AC4D84C /* WireProtocol.swift in Sources */,
+				C6EFBB9FFABC09E8A3599729 /* AppUsage.swift in Sources */,
+				CA72DCFFFCA1D2D8AB795F88 /* AskView.swift in Sources */,
+				30B1778D784C7C5C5864FA40 /* BegView.swift in Sources */,
+				51E2F79BCA4CA099A1A0A3E6 /* BlockPreviewView.swift in Sources */,
+				0D580FFB7D8C842EBADE6D56 /* DemoControlsView.swift in Sources */,
+				51FCF89AD4861B6B213E4967 /* FriendsView.swift in Sources */,
+				3804226A346B50C6F74C55C9 /* RoomParts.swift in Sources */,
+				8B36A1264504F73639062BCD /* RoomView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		898EF0A2DB898F1891B8E272 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0BF1E75B805079C5E3B55315 /* RoomEngineTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E54DEBD65D8142E7785275AA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = ACC9652797AB670E77D9DAEA /* BorrowedTime */;
+			targetProxy = 431387EB7262E1CFC79B125E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		80DB6ACE13380ADC3D86D6C5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("DEBUG=1", "$(inherited)");
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		08723DE70035A45CE7E33CC1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		98E398162C206F89866DBAA5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BorrowedTime/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Borrowed Time";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.social-networking";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.changeme.borrowedtime;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		31F573C1C1732BCE6B7B4EEB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BorrowedTime/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Borrowed Time";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.social-networking";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.changeme.borrowedtime;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		9E26F75CF03A7217B41C1CF0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.changeme.borrowedtime.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BorrowedTime.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BorrowedTime";
+			};
+			name = Debug;
+		};
+		E49E727576BBC583B45EDF95 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.changeme.borrowedtime.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BorrowedTime.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BorrowedTime";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B61A476A5531CC175278BDCF /* Build configuration list for PBXProject "BorrowedTime" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				80DB6ACE13380ADC3D86D6C5 /* Debug */,
+				08723DE70035A45CE7E33CC1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1ED00BBC0099E0D70106FB20 /* Build configuration list for PBXNativeTarget "BorrowedTime" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				98E398162C206F89866DBAA5 /* Debug */,
+				31F573C1C1732BCE6B7B4EEB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6F3867B3771654B8963CD4A9 /* Build configuration list for PBXNativeTarget "BorrowedTimeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9E26F75CF03A7217B41C1CF0 /* Debug */,
+				E49E727576BBC583B45EDF95 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}
